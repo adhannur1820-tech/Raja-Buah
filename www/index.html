@@ -340,6 +340,12 @@ $("again").onclick=start;
 $("bSfx").onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem("mb_sfx",sfxOn?"1":"0")}catch(e){}paintCtl();if(sfxOn)sfx.drop()};
 $("bMus").onclick=()=>{setMusic(!musicOn);try{localStorage.setItem("mb_mus",musicOn?"1":"0")}catch(e){}paintCtl()};
 document.addEventListener("pointerdown",()=>{if(musicOn&&!mTimer)setMusic(true)},{once:true});
+let resumeMusic=false;
+function pauseAudio(){resumeMusic=!!mTimer;clearInterval(mTimer);mTimer=null;if(AC&&AC.state==="running")AC.suspend()}
+function resumeAudio(){if(AC&&AC.state==="suspended")AC.resume();if(resumeMusic&&musicOn&&!mTimer)setMusic(true);resumeMusic=false}
+document.addEventListener("visibilitychange",()=>{document.hidden?pauseAudio():resumeAudio()});
+window.addEventListener("pagehide",pauseAudio);
+window.addEventListener("pageshow",resumeAudio);
 paintCtl();
 start();
 showMenu();
